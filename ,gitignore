@@ -1,0 +1,29 @@
+# Python
+
+venv/
+**pycache**/
+\*.pyc
+
+# Environment variables
+
+.env
+
+# Database/cache
+
+\*.sqlite3
+
+# VS Code
+
+.vscode/
+
+# Node
+
+node_modules/
+
+# Next build
+
+.next/
+
+# Logs
+
+\*.log
