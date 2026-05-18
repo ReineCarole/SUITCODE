@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from database import engine
-from routers import auth, products, orders, payments, cart, categories
+from routers import auth, products, orders, payments, cart, categories, analytics
 import models
 
 models.Base.metadata.create_all(bind=engine)
@@ -13,6 +13,7 @@ app.include_router(orders.router, prefix="/orders", tags=["Orders"])
 app.include_router(payments.router, prefix="/payments", tags=["Payments"])
 app.include_router(cart.router, prefix="/cart", tags=["Cart"])
 app.include_router(categories.router, prefix="/categories", tags=["Categories"])
+app.include_router(analytics.router, prefix="/analytics", tags=["Analytics"])
 
 @app.get("/")
 def root():

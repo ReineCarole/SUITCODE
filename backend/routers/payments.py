@@ -11,13 +11,15 @@ router = APIRouter()
 
 def get_db():
     db = SessionLocal()
+
     try:
         yield db
+
     finally:
         db.close()
 
 
-# 💳 SIMULATED PAYMENT
+# SIMULATED PAYMENT
 @router.post("/pay")
 def simulate_payment(
     payment_data: PaymentCreate,
@@ -25,24 +27,37 @@ def simulate_payment(
     user=Depends(verify_token)
 ):
 
-    # Find order
+    # FIND ORDER
     order = db.query(models.Order).filter(
         models.Order.id == payment_data.order_id
     ).first()
 
     if not order:
-        raise HTTPException(status_code=404, detail="Order not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Order not found"
+        )
 
-    # Ensure user owns order
+    # CHECK OWNER
     if order.user_id != user["user_id"]:
-        raise HTTPException(status_code=403, detail="Not your order")
+        raise HTTPException(
+            status_code=403,
+            detail="Not your order"
+        )
 
-    # Prevent double payment
-    if order.status == "paid":
-        raise HTTPException(status_code=400, detail="Order already paid")
+    # PREVENT DOUBLE PAYMENT
+    if order.payment_status == "paid":
+        raise HTTPException(
+            status_code=400,
+            detail="Order already paid"
+        )
 
-    # Allowed methods
-    allowed_methods = ["momo", "om", "card"]
+    # ALLOWED METHODS
+    allowed_methods = [
+        "momo",
+        "om",
+        "card"
+    ]
 
     if payment_data.method.lower() not in allowed_methods:
         raise HTTPException(
@@ -50,10 +65,10 @@ def simulate_payment(
             detail="Invalid payment method"
         )
 
-    # Generate fake transaction reference
+    # GENERATE TRANSACTION REF
     transaction_ref = str(uuid.uuid4())
 
-    # Create payment
+    # CREATE PAYMENT
     payment = models.Payment(
         order_id=order.id,
         method=payment_data.method.lower(),
@@ -64,8 +79,9 @@ def simulate_payment(
 
     db.add(payment)
 
-    # Mark order as paid
-    order.status = "paid"
+    # UPDATE ORDER STATUS
+    order.payment_status = "paid"
+    order.status = "confirmed"
 
     db.commit()
 
@@ -73,5 +89,7 @@ def simulate_payment(
         "message": "Payment successful",
         "payment_method": payment.method,
         "transaction_ref": transaction_ref,
-        "amount": order.total_price
+        "amount": order.total_price,
+        "order_status": order.status,
+        "payment_status": order.payment_status
     }

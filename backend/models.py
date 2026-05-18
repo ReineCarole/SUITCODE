@@ -43,7 +43,8 @@ class Order(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     total_price = Column(Float, nullable=False)
-    status = Column(String(255), default="pending")
+    status = Column(String(50), default="pending")
+    payment_status = Column(String(50), default="unpaid")
     created_at = Column(TIMESTAMP, server_default=func.now())
     items = relationship("OrderItem", back_populates="order")
     
