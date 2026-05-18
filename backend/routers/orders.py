@@ -16,7 +16,7 @@ def get_db():
         db.close()
 
 
-# 🛒 CREATE ORDER (checkout)
+# CREATE ORDER (checkout)
 @router.post("/")
 def create_order(
     order_data: OrderCreate,
@@ -66,17 +66,40 @@ def create_order(
     }
 
 
-# 📦 GET MY ORDERS
+# GET MY ORDERS
 @router.get("/my-orders")
 def get_my_orders(
     db: Session = Depends(get_db),
     user=Depends(verify_token)
 ):
     orders = db.query(models.Order).filter(models.Order.user_id == user["user_id"]).all()
-    return orders
+    result = []
+
+    for order in orders:
+
+        order_items = []
+
+        for item in order.items:
+
+            order_items.append({
+                "product_id": item.product_id,
+                "product_name": item.product.name_en,
+                "quantity": item.quantity,
+                "price": item.price
+            })
+
+        result.append({
+            "order_id": order.id,
+            "total_price": order.total_price,
+            "status": order.status,
+            "created_at": order.created_at,
+            "items": order_items
+        })
+
+    return result
 
 
-# 📦 GET ALL ORDERS (ADMIN ONLY later)
+# GET ALL ORDERS (ADMIN ONLY later)
 @router.get("/")
 def get_all_orders(db: Session = Depends(get_db)):
     return db.query(models.Order).all()

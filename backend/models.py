@@ -1,6 +1,9 @@
-from sqlalchemy import Column, Integer, String, Text, ForeignKey, TIMESTAMP
+from sqlalchemy import Column, Integer, String, Float, Text, ForeignKey, TIMESTAMP, DateTime
+from sqlalchemy.orm import relationship
+from datetime import datetime
 from sqlalchemy.sql import func
 from database import Base
+
 
 class User(Base):
     __tablename__ = "users"
@@ -18,6 +21,7 @@ class Category(Base):
     id = Column(Integer, primary_key=True, index=True)
     name_en = Column(String(255), unique=True, nullable=False)
     name_fr = Column(String(255), unique=True, nullable=False)
+    products = relationship("Product", backref="category")
 
 class Product(Base):
     __tablename__ = "products"
@@ -38,9 +42,10 @@ class Order(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    total_price = Column(Integer, nullable=False)
+    total_price = Column(Float, nullable=False)
     status = Column(String(255), default="pending")
     created_at = Column(TIMESTAMP, server_default=func.now())
+    items = relationship("OrderItem", back_populates="order")
     
 class OrderItem(Base):
     __tablename__ = "order_items"
@@ -50,6 +55,8 @@ class OrderItem(Base):
     product_id = Column(Integer, ForeignKey("products.id"), nullable=False)
     quantity = Column(Integer, nullable=False)
     price = Column(Integer, nullable=False)
+    order = relationship("Order", back_populates="items")
+    product = relationship("Product")
     
 class Payment(Base):
     __tablename__ = "payments"
@@ -66,3 +73,18 @@ class Payment(Base):
     transaction_ref = Column(String(100), unique=True)
 
     created_at = Column(TIMESTAMP, server_default=func.now())
+
+class CartItem(Base):
+    __tablename__ = "cart_items"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    user_id = Column(Integer, ForeignKey("users.id"))
+    product_id = Column(Integer, ForeignKey("products.id"))
+
+    quantity = Column(Integer, default=1)
+
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    user = relationship("User")
+    product = relationship("Product")
